@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Gestión CAE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Varela Round', sans-serif;
+            background-color: #f1f5f9; /* bg-slate-100 */
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Varela Round', sans-serif;
+        }
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1b1475;
+        }
+        .active-menu-button {
+            background-color: #2c21a3;
+            color: white;
+        }
+        .active-submenu-item {
+            background-color: #4ceeeb;
+            color: #1b1475;
+            font-weight: 600;
+        }
+        @keyframes rotate {
+            100% { transform: rotate(1turn); }
+        }
+        .result-box-animated {
+            position: relative;
+            z-index: 0;
+            overflow: hidden;
+            border-radius: 1rem;
+        }
+        .result-box-animated::before {
+            content: '';
+            position: absolute;
+            z-index: -1;
+            left: -100%;
+            top: -100%;
+            width: 300%;
+            height: 300%;
+            background: conic-gradient(#4e5cff, #43e5e5, #4e5cff);
+            animation: rotate 2s linear infinite;
+        }
+        .result-box-animated .inner-content {
+            background-color: #f1f5f9;
+            border-radius: 13px;
+            margin: 3px;
+        }
+        .sidebar-scroll::-webkit-scrollbar { display: none; }
+        .sidebar-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes flash-row {
+            0%, 100% { background-color: transparent; }
+            50% { background-color: #dbeafe; } /* bg-blue-100 */
+        }
+        .new-record-flash {
+            animation: flash-row 1.5s ease-in-out 2;
+        }
+        #expedientes-table-body tr { cursor: pointer; }
+        
+        /* Tooltip styles */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #1b1475;
+            color: white;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 9999;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        
+        .tooltip .tooltiptext::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #1b1475 transparent transparent transparent;
+        }
+        
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+                 .calculator-type-badge {
+             background: linear-gradient(135deg, #4ceeeb, #2c21a3);
+             color: white;
+             padding: 4px 12px;
+             border-radius: 20px;
+             font-size: 12px;
+             font-weight: 600;
+             text-transform: uppercase;
+             letter-spacing: 0.5px;
+         }
+         
+         /* Enter Panel Button Animation */
+         .enter-panel-button {
+             background: linear-gradient(135deg, #1b1475, #2c21a3);
+             position: relative;
+             overflow: hidden;
+             cursor: pointer;
+             transition: all 0.3s ease;
+         }
+         
+         .enter-panel-button::before {
+             content: '';
+             position: absolute;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 100%;
+             background: 
+                 radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), #4ceeeb 0%, transparent 25%),
+                 radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), #2c21a3 0%, transparent 30%),
+                 radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), #4ceeeb 0%, transparent 35%),
+                 radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), #1b1475 0%, transparent 40%),
+                 radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), #2c21a3 0%, transparent 45%),
+                 radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), #4ceeeb 0%, transparent 50%);
+             opacity: 0;
+             transition: opacity 0.3s ease;
+             z-index: 1;
+             pointer-events: none;
+         }
+         
+         .enter-panel-button:hover::before {
+             opacity: 1;
+         }
+         
+                 .enter-panel-button span {
+            position: relative;
+            z-index: 2;
+            pointer-events: none;
+        }
+        
+        /* Status Timeline Styles */
+        .status-timeline {
+            position: relative;
+            padding-left: 1.5rem;
+        }
+        
+        .status-timeline::before {
+            content: '';
+            position: absolute;
+            left: 0.75rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e5e7eb;
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .timeline-marker {
+            position: absolute;
+            left: -1.5rem;
+            top: 0.25rem;
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            z-index: 10;
+        }
+        
+        .timeline-item.completed .timeline-marker {
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 0 0 4px #f0fdf4;
+        }
+        
+        .timeline-item.current .timeline-marker {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            box-shadow: 0 0 0 4px #eff6ff;
+            animation: pulse 2s infinite;
+        }
+        
+        .timeline-item.pending .timeline-marker {
+            background: #d1d5db;
+            box-shadow: 0 0 0 4px #f9fafb;
+        }
+        
+        .timeline-content {
+            flex: 1;
+            padding-left: 0.5rem;
+        }
+        
+        .timeline-content h4 {
+            margin-bottom: 0.25rem;
+        }
+        
+        .timeline-content p {
+            margin-bottom: 0.5rem;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100">
+
+    <!-- Standalone Calculator View -->
+    <div id="standalone-view-wrapper">
+        <div class="container mx-auto p-4 md:p-8 max-w-4xl min-h-screen flex flex-col justify-start pt-16">
+            <header class="text-center mb-8">
+                <div class="flex items-center justify-center gap-6 mb-6">
+                    <img src="logo.png" alt="Logo" class="h-12">
+                    <div class="w-px h-12 bg-gray-300"></div>
+                    <div class="text-center">
+                        <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">Calculadora de Ahorro Energético</h1>
+                                                 <div class="text-sm text-gray-600 font-medium text-left">TER030 - Sistema de Iluminación LED</div>
+                    </div>
+                </div>
+            </header>
+            <div class="bg-white shadow-xl rounded-2xl overflow-hidden p-4 sm:p-8 md:p-12">
+                <!-- Calculator Form -->
+                <div id="standalone-calculator-step">
+                    <form id="calculatorForm" class="space-y-8 max-w-2xl mx-auto">
+                         <div class="space-y-4">
+                            <h3 class="text-xl font-bold text-gray-800">1. Sistema de Iluminación Actual</h3>
+                            <div>
+                                <label for="pAnt" class="text-sm font-medium text-gray-700">
+                                    Potencia Total del Sistema Actual (kW)
+                                    <span class="tooltip ml-1">
+                                        <svg class="w-4 h-4 inline text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        <span class="tooltiptext">Potencia total del sistema de iluminación anterior a la actuación. Puedes encontrarla en la factura eléctrica o en la placa de características de las luminarias.</span>
+                                    </span>
+                                </label>
+                                <input type="number" step="0.01" id="pAnt" class="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-[#1b1475] focus:ring-[#1b1475]" placeholder="Ej: 2.5" required>
+                            </div>
+                        </div>
+                        <div class="space-y-4 border-t pt-6">
+                            <h3 class="text-xl font-bold text-gray-800">2. Nuevo Sistema LED</h3>
+                            <div>
+                                <label for="pPos" class="text-sm font-medium text-gray-700">
+                                    Potencia Total del Sistema LED (kW)
+                                    <span class="tooltip ml-1">
+                                        <svg class="w-4 h-4 inline text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        <span class="tooltiptext">Potencia total del nuevo sistema de iluminación LED instalado. Este valor debe ser menor que el sistema actual para generar ahorro energético.</span>
+                                    </span>
+                                </label>
+                                <input type="number" step="0.01" id="pPos" class="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-[#1b1475] focus:ring-[#1b1475]" placeholder="Ej: 0.8" required>
+                            </div>
+                        </div>
+                        <div class="space-y-4 border-t pt-6">
+                            <h3 class="text-xl font-bold text-gray-800">3. Tiempo de Utilización</h3>
+                            <div>
+                                <label for="tiempoUtilizacion" class="text-sm font-medium text-gray-700">
+                                    Tiempo de Utilización Anual Medio (horas)
+                                    <span class="tooltip ml-1">
+                                        <svg class="w-4 h-4 inline text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        <span class="tooltiptext">Tiempo medio anual de utilización del sistema de iluminación en horas. Considera el uso diario, días laborables y festivos para obtener una media anual.</span>
+                                    </span>
+                                </label>
+                                <div class="mt-1 flex items-center gap-4">
+                                    <input type="number" id="tiempoUtilizacion" class="w-1/3 p-3 border border-gray-300 rounded-lg" value="3000" min="500" max="8760" step="100" required>
+                                    <input type="range" id="tiempoSlider" class="w-2/3" value="3000" min="500" max="8760" step="100">
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full text-white font-medium py-3 px-6 rounded-lg transition-colors bg-gradient-to-r from-[#1b1475] to-[#2c21a3] hover:from-[#2c21a3] hover:to-[#352dc7] text-lg">
+                            Calcular Ahorro
+                        </button>
+                    </form>
+                </div>
+                <!-- Result View -->
+                <div id="standalone-result-step" class="hidden">
+                     <div class="text-center max-w-3xl mx-auto">
+                        <div class="result-box-animated shadow-lg max-w-md mx-auto">
+                           <div class="inner-content p-6 md:p-8">
+                                <p class="text-xl text-gray-600 mb-2">Podrías recibir hasta</p>
+                                <p id="result-euros" class="result-value mb-4">€</p>
+                                <p class="text-xl font-bold text-gray-800">por tu actuación de eficiencia energética.</p>
+                           </div>
+                        </div>
+                        <div class="w-full max-w-2xl mx-auto my-10 border-t pt-8">
+                            <h2 class="text-xl font-bold text-gray-800 mb-2">¿Quieres registrar esta actuación?</h2>
+                            <p class="text-center text-gray-600 mb-6 max-w-xl mx-auto">Al gestionar el CAE, se creará un nuevo expediente y entrarás al panel de gestión.</p>
+                                                         <button id="enterErpButton" type="button" class="w-2/5 max-w-md mx-auto text-white font-medium py-3 px-6 rounded-lg transition-all duration-300 text-lg enter-panel-button">
+                                 <span>ENTRAR AL PANEL</span>
+                             </button>
+                        </div>
+                        <button id="backToCalculatorButton" type="button" class="mt-6 text-gray-600 font-semibold hover:text-[#1b1475] transition">
+                            &larr; Realizar otro cálculo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Full ERP View -->
+    <div id="erp-view-wrapper" class="hidden h-screen w-screen">
+        <div class="flex h-full bg-slate-100">
+            <!-- Sidebar -->
+            <aside class="w-64 text-slate-200 flex flex-col" style="background-color: #1b1475;">
+                                                 <div class="h-20 flex items-center justify-center border-b border-[#2c21a3]">
+                    <img src="logo1.webp" alt="Logo" class="h-10">
+                </div>
+                <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto sidebar-scroll">
+                    <a href="#" class="nav-link flex items-center px-3 py-3 text-lg font-medium rounded-md hover:bg-[#2c21a3] transition-colors" data-view="dashboard-view">
+                        <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        Mi Panel
+                    </a>
+                    
+                    <!-- Calculator Menu -->
+                    <a href="#" class="nav-link flex items-center px-3 py-3 text-lg font-medium rounded-md hover:bg-[#2c21a3] transition-colors" data-view="calculator-view">
+                        <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="16" height="20" x="4" y="2" rx="2"/>
+                            <line x1="8" x2="16" y1="6" y2="6"/>
+                            <line x1="16" x2="16" y1="14" y2="18"/>
+                            <path d="M16 10h.01"/>
+                            <path d="M12 10h.01"/>
+                            <path d="M8 10h.01"/>
+                            <path d="M12 14h.01"/>
+                            <path d="M8 14h.01"/>
+                            <path d="M12 18h.01"/>
+                            <path d="M8 18h.01"/>
+                        </svg>
+                        Calculadora
+                    </a>
+                    
+                    <div>
+                        <button id="calculosButton" class="w-full flex items-center justify-between px-3 py-3 text-lg font-medium rounded-md hover:bg-[#2c21a3] transition-colors focus:outline-none" onclick="toggleMenu('calculosMenu', 'calculosButton')">
+                            <span class="flex items-center">
+                                <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h3m-3-10h.01M9 10h.01M10 7v3m0 0v3m0-3h3m-3 0h-3m-2 10h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                Mis Cálculos
+                            </span>
+                            <svg id="calculosMenuIcon" class="w-5 h-5 transform transition-transform duration-150" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                        </button>
+                                                 <div id="calculosMenu" class="pl-8 mt-1 space-y-1 hidden">
+                             <a href="#" class="block px-3 py-2 text-sm text-slate-300 hover:text-white hover:bg-[#2c21a3] rounded-md transition-colors" data-view="calculos-recientes">
+                                 <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                 Recientes
+                                 <span class="ml-auto text-xs bg-slate-600 px-2 py-1 rounded-full">3</span>
+                             </a>
+                             <a href="#" class="block px-3 py-2 text-sm text-slate-300 hover:text-white hover:bg-[#2c21a3] rounded-md transition-colors" data-view="calculos-favoritos">
+                                 <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                                 Favoritos
+                                 <span class="ml-auto text-xs bg-slate-600 px-2 py-1 rounded-full">1</span>
+                             </a>
+                             <a href="#" class="block px-3 py-2 text-sm text-slate-300 hover:text-white hover:bg-[#2c21a3] rounded-md transition-colors" data-view="calculos-plantillas">
+                                 <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                                 Plantillas
+                                 <span class="ml-auto text-xs bg-slate-600 px-2 py-1 rounded-full">2</span>
+                             </a>
+                         </div>
+                    </div>
+                    
+                    <div>
+                        <button id="expedientesButton" class="w-full flex items-center justify-between px-3 py-3 text-lg font-medium rounded-md hover:bg-[#2c21a3] transition-colors focus:outline-none" onclick="toggleMenu('expedientesMenu', 'expedientesButton')">
+                            <span class="flex items-center">
+                               <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
+                                Mis Expedientes
+                            </span>
+                            <svg id="expedientesMenuIcon" class="w-5 h-5 transform transition-transform duration-150" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                        </button>
+                                                 <div id="expedientesMenu" class="pl-8 mt-1 space-y-1 hidden">
+                             <a href="#" class="block px-3 py-2 text-sm text-slate-300 hover:text-white hover:bg-[#2c21a3] rounded-md transition-colors" data-view="expedientes-activos">
+                                 <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                 Activos
+                                 <span class="ml-auto text-xs bg-slate-600 px-2 py-1 rounded-full">1</span>
+                             </a>
+                             <a href="#" class="block px-3 py-2 text-sm text-slate-300 hover:text-white hover:bg-[#2c21a3] rounded-md transition-colors" data-view="expedientes-pendientes">
+                                 <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l4 4m0 0l-4 4m4-4H8"></path></svg>
+                                 Pendientes
+                                 <span class="ml-auto text-xs bg-slate-600 px-2 py-1 rounded-full">1</span>
+                             </a>
+                             <a href="#" class="block px-3 py-2 text-sm text-slate-300 hover:text-white hover:bg-[#2c21a3] rounded-md transition-colors" data-view="expedientes-completados">
+                                 <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                 Completados
+                                 <span class="ml-auto text-xs bg-slate-600 px-2 py-1 rounded-full">2</span>
+                             </a>
+                         </div>
+                    </div>
+                </nav>
+            </aside>
+            <div class="flex-1 flex flex-col overflow-hidden">
+                <header class="h-20 bg-white shadow-md flex items-center justify-between px-6 py-4 sticky top-0 z-20">
+                    <div class="lg:block hidden"></div>
+                    <div class="flex items-center space-x-6">
+                        <a href="#" class="text-slate-600 hover:text-slate-800 flex items-center">
+                            <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.79 4 4s-1.79 4-4 4-4-1.79-4-4c0-1.191.488-2.273 1.274-3.074C7.005 9.37 5.5 11.5 5.5 14c0 3.038 2.462 5.5 5.5 5.5s5.5-2.462 5.5-5.5c0-2.336-1.338-4.35-3.29-5.295"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 12a2 2 0 100-4 2 2 0 000 4z"></path></svg>
+                            Ayuda
+                        </a>
+                        <a href="#" class="text-slate-600 hover:text-slate-800">Contacta</a>
+                        <a href="#" class="text-slate-600 hover:text-slate-800 flex items-center">
+                            <svg class="w-6 h-6 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Mi Perfil
+                        </a>
+                    </div>
+                </header>
+                <main class="flex-1 overflow-x-hidden overflow-y-auto bg-slate-100 p-6">
+                    <div id="dashboard-view" class="view-panel hidden">
+                        <div class="space-y-6">
+                            <div>
+                                <h1 class="text-3xl font-bold text-gray-900">Mis Gestiones</h1>
+                                <p class="text-gray-600 mt-1">Gestiona todos tus expedientes de CAE. Haz clic para ver detalles.</p>
+                            </div>
+                            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200">
+                                        <thead class="bg-gray-50"><tr><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Expediente</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actuación</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Incentivo</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th></tr></thead>
+                                        <tbody id="expedientes-table-body" class="bg-white divide-y divide-gray-200"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="detail-view" class="view-panel hidden">
+                         <div class="space-y-6">
+                            <div>
+                                <button id="backToDashboardButton" class="mb-4 inline-flex items-center text-sm font-semibold text-[#1b1475] hover:text-[#2c21a3]">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                                    Volver a Mis Gestiones
+                                </button>
+                                <h1 id="detail-expediente-id" class="text-3xl font-bold text-gray-900"></h1>
+                            </div>
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div class="lg:col-span-2 space-y-6">
+                                                                         <div class="bg-white p-6 rounded-xl shadow-sm">
+                                         <h3 class="text-lg font-semibold text-gray-900 border-b pb-3 mb-4">Información de la Actuación</h3>
+                                         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-6">
+                                             <div><dt class="text-sm font-medium text-gray-500">Tipo</dt><dd id="detail-tipo" class="mt-1 text-gray-900 font-semibold"></dd></div>
+                                             <div><dt class="text-sm font-medium text-gray-500">Fecha</dt><dd id="detail-fecha" class="mt-1 text-gray-900 font-semibold"></dd></div>
+                                             <div><dt class="text-sm font-medium text-gray-500">Ahorro Anual</dt><dd id="detail-ahorro" class="mt-1 text-gray-900 font-semibold"></dd></div>
+                                             <div><dt class="text-sm font-medium text-gray-500">Incentivo</dt><dd id="detail-incentivo" class="mt-1 text-2xl font-bold text-[#1b1475]"></dd></div>
+                                         </dl>
+                                     </div>
+                                     
+                                                                           <!-- Cliente y Notas Section -->
+                                      <div class="bg-white p-6 rounded-xl shadow-sm">
+                                          <h3 class="text-lg font-semibold text-gray-900 border-b pb-3 mb-4">Información del Cliente</h3>
+                                          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-6 mb-6">
+                                              <div><dt class="text-sm font-medium text-gray-500">Cliente</dt><dd id="detail-cliente" class="mt-1 text-gray-900 font-semibold"></dd></div>
+                                              <div><dt class="text-sm font-medium text-gray-500">Dirección</dt><dd id="detail-direccion" class="mt-1 text-gray-900 font-semibold"></dd></div>
+                                          </dl>
+                                         
+                                         <div class="border-t pt-4">
+                                             <h4 class="text-md font-medium text-gray-700 mb-3">Notas y Observaciones</h4>
+                                             <div id="detail-notas" class="bg-gray-50 p-4 rounded-lg text-gray-700 text-sm leading-relaxed">
+                                                 <!-- Notas will be populated by JavaScript -->
+                                             </div>
+                                         </div>
+                                     </div>
+                                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Documentación</h3>
+                                        <div class="mt-2 flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10">
+                                            <div class="text-center">
+                                                <svg class="mx-auto h-12 w-12 text-gray-300" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M1.5 6a2.25 2.25 0 012.25-2.25h16.5A2.25 2.25 0 0122.5 6v12a2.25 2.25 0 01-2.25 2.25H3.75A2.25 2.25 0 011.5 18V6zM3 16.06V18c0 .414.336.75.75.75h16.5A.75.75 0 0021 18v-1.94l-2.69-2.689a1.5 1.5 0 00-2.12 0l-.88.879.97.97a.75.75 0 11-1.06 1.06l-5.16-5.159a1.5 1.5 0 00-2.12 0L3 16.061zm10.125-7.81a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0z" clip-rule="evenodd" /></svg>
+                                                <div class="mt-4 flex text-sm leading-6 text-gray-600"><label for="file-upload" class="relative cursor-pointer rounded-md bg-white font-semibold text-[#1b1475] hover:text-[#2c21a3]"><span>Subir archivo</span><input id="file-upload" name="file-upload" type="file" class="sr-only"></label><p class="pl-1">o arrastrar</p></div>
+                                                <p class="text-xs leading-5 text-gray-600">PNG, JPG, PDF hasta 10MB</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-sm">
+                                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Estado del Expediente</h3>
+                                    <div id="detail-status-badge" class="mb-6"></div>
+                                    
+                                    <!-- Status Timeline -->
+                                    <div class="status-timeline">
+                                        <!-- Timeline will be generated dynamically by JavaScript -->
+                                    </div>
+                                    
+                                    <!-- Progress Bar -->
+                                    <div class="mt-6">
+                                        <div class="flex justify-between text-sm text-gray-600 mb-2">
+                                            <span>Progreso del expediente</span>
+                                            <span>0%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-gradient-to-r from-[#10b981] to-[#059669] h-2 rounded-full" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleMenu(menuId, buttonId) {
+            document.getElementById(menuId).classList.toggle('hidden');
+            document.getElementById(menuId + 'Icon').classList.toggle('rotate-180');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            const EUROS_PER_KWH_SAVED = 1.25;
+            let calculationData = null;
+            let expedientes = [];
+
+            const standaloneWrapper = document.getElementById('standalone-view-wrapper');
+            const erpWrapper = document.getElementById('erp-view-wrapper');
+            
+            const standaloneCalculatorStep = document.getElementById('standalone-calculator-step');
+            const standaloneResultStep = document.getElementById('standalone-result-step');
+
+            const viewPanels = document.querySelectorAll('.view-panel');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const expedientesTableBody = document.getElementById('expedientes-table-body');
+
+            const calculatorForm = document.getElementById('calculatorForm');
+            const resultDisplay = document.getElementById('result-euros');
+            const tiempoInput = document.getElementById('tiempoUtilizacion');
+            const tiempoSlider = document.getElementById('tiempoSlider');
+            
+            const backToCalculatorButton = document.getElementById('backToCalculatorButton');
+            const enterErpButton = document.getElementById('enterErpButton');
+            const backToDashboardButton = document.getElementById('backToDashboardButton');
+            
+            tiempoSlider.addEventListener('input', (e) => { tiempoInput.value = e.target.value; });
+            tiempoInput.addEventListener('input', (e) => { tiempoSlider.value = e.target.value; });
+            
+            function switchErpView(viewId) {
+                viewPanels.forEach(panel => panel.classList.add('hidden'));
+                document.getElementById(viewId).classList.remove('hidden');
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active-menu-button');
+                    if (link.dataset.view === viewId || (viewId === 'detail-view' && link.dataset.view === 'dashboard-view')) {
+                         link.classList.add('active-menu-button');
+                    }
+                });
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (link.dataset.view === 'calculator-view-erp') {
+                        location.reload();
+                        return;
+                    }
+                    switchErpView(e.currentTarget.dataset.view);
+                });
+            });
+
+            function animateValue(element, start, end, duration) {
+                let startTimestamp = null;
+                const step = (timestamp) => {
+                    if (!startTimestamp) startTimestamp = timestamp;
+                    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                    const currentVal = Math.floor(progress * (end - start) + start);
+                    element.innerHTML = currentVal.toLocaleString('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+                    if (progress < 1) window.requestAnimationFrame(step);
+                };
+                window.requestAnimationFrame(step);
+            }
+
+            const statusStyles = {
+                'En Gestión': 'bg-blue-100 text-blue-800',
+                'Completado': 'bg-green-100 text-green-800',
+                'Pendiente de Firma': 'bg-yellow-100 text-yellow-800'
+            };
+
+                         function populateDashboard() {
+                 expedientesTableBody.innerHTML = ''; 
+                 expedientes.forEach((record) => {
+                     const row = document.createElement('tr');
+                     row.className = 'hover:bg-gray-50';
+                     row.dataset.id = record.id;
+                     if (record.isNew) {
+                         row.classList.add('new-record-flash');
+                     }
+                     row.innerHTML = `
+                         <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm font-medium text-gray-900">${record.id}</div></td>
+                         <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-gray-500">${record.actuacion}</div></td>
+                         <td class="px-6 py-4 whitespace-nowrap"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusStyles[record.status]}">${record.status}</span></td>
+                         <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">${record.incentivo.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })}</td>
+                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${record.date.toLocaleDateString('es-ES')}</td>
+                     `;
+                     expedientesTableBody.appendChild(row);
+                 });
+                 
+                 // Update sidebar counts
+                 updateSidebarCounts();
+             }
+            
+                         function showDetailView(expedienteId) {
+                 const record = expedientes.find(e => e.id === expedienteId);
+                 if (!record) return;
+ 
+                 document.getElementById('detail-expediente-id').textContent = `Expediente: ${record.id}`;
+                 document.getElementById('detail-tipo').textContent = record.actuacion;
+                 document.getElementById('detail-fecha').textContent = record.date.toLocaleDateString('es-ES');
+                 document.getElementById('detail-ahorro').textContent = record.ahorro ? `${record.ahorro.toLocaleString('es-ES')} kWh` : 'N/A';
+                 document.getElementById('detail-incentivo').textContent = record.incentivo.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+                 
+                                   // Populate client information
+                  document.getElementById('detail-cliente').textContent = record.cliente || 'N/A';
+                  document.getElementById('detail-direccion').textContent = record.direccion || 'N/A';
+                 
+                 // Populate notes
+                 const notasElement = document.getElementById('detail-notas');
+                 if (record.notas) {
+                     notasElement.textContent = record.notas;
+                 } else {
+                     notasElement.innerHTML = '<em class="text-gray-500">No hay notas disponibles para este expediente.</em>';
+                 }
+                 
+                 document.getElementById('detail-status-badge').innerHTML = `<span class="inline-flex items-center px-4 py-2 rounded-lg text-base font-semibold ${statusStyles[record.status]}">${record.status}</span>`;
+ 
+                 // Generate timeline based on status
+                 generateStatusTimeline(record.status, record.date);
+                 
+                 // Update progress bar
+                 updateProgressBar(record.status);
+ 
+                 switchErpView('detail-view');
+             }
+            
+            function generateStatusTimeline(status, startDate) {
+                const timelineContainer = document.querySelector('.status-timeline');
+                if (!timelineContainer) return;
+                
+                const timelineData = getTimelineData(status, startDate);
+                let timelineHTML = '';
+                
+                timelineData.forEach((item, index) => {
+                    const isCompleted = item.status === 'completed';
+                    const isCurrent = item.status === 'current';
+                    const isPending = item.status === 'pending';
+                    
+                    timelineHTML += `
+                        <div class="timeline-item ${item.status}">
+                            <div class="timeline-marker">
+                                ${isCompleted ? `
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                    </svg>
+                                ` : `
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+                                    </svg>
+                                `}
+                            </div>
+                            <div class="timeline-content">
+                                <h4 class="font-semibold text-gray-900">${item.title}</h4>
+                                <p class="text-sm text-gray-600">${item.description}</p>
+                                <span class="text-xs text-gray-500">${item.date}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                timelineContainer.innerHTML = timelineHTML;
+            }
+            
+            function getTimelineData(status, startDate) {
+                const baseDate = new Date(startDate);
+                const timelineSteps = [
+                    {
+                        title: 'Solicitud Enviada',
+                        description: 'Expediente creado y enviado para revisión',
+                        status: 'completed',
+                        daysOffset: 0
+                    },
+                    {
+                        title: 'En Revisión Técnica',
+                        description: 'Documentación siendo evaluada por técnicos',
+                        status: 'pending',
+                        daysOffset: 3
+                    },
+                    {
+                        title: 'Aprobado',
+                        description: 'Proyecto aprobado por la comisión técnica',
+                        status: 'pending',
+                        daysOffset: 9
+                    },
+                    {
+                        title: 'Firma de Contrato',
+                        description: 'Contrato firmado y notificado',
+                        status: 'pending',
+                        daysOffset: 17
+                    },
+                    {
+                        title: 'Completado',
+                        description: 'Proyecto finalizado y verificado',
+                        status: 'pending',
+                        daysOffset: 27
+                    }
+                ];
+                
+                // Update status based on current expediente status
+                if (status === 'En Gestión') {
+                    timelineSteps[1].status = 'current';
+                } else if (status === 'Pendiente de Firma') {
+                    timelineSteps[1].status = 'completed';
+                    timelineSteps[2].status = 'completed';
+                    timelineSteps[3].status = 'current';
+                } else if (status === 'Completado') {
+                    timelineSteps.forEach(step => step.status = 'completed');
+                }
+                
+                // Add dates to each step
+                timelineSteps.forEach(step => {
+                    const stepDate = new Date(baseDate.getTime() + (step.daysOffset * 24 * 60 * 60 * 1000));
+                    step.date = stepDate.toLocaleDateString('es-ES') + ' - ' + 
+                               stepDate.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+                });
+                
+                return timelineSteps;
+            }
+            
+                         function updateProgressBar(status) {
+                 const progressBar = document.querySelector('.status-timeline + div .bg-gradient-to-r');
+                 const progressText = document.querySelector('.status-timeline + div .text-sm:last-child span:last-child');
+                 
+                 let progress = 0;
+                 if (status === 'En Gestión') progress = 20;
+                 else if (status === 'Pendiente de Firma') progress = 60;
+                 else if (status === 'Completado') progress = 100;
+                 
+                 if (progressBar) progressBar.style.width = progress + '%';
+                 if (progressText) progressText.textContent = progress + '%';
+             }
+             
+             function updateSidebarCounts() {
+                 // Count expedientes by status
+                 const activos = expedientes.filter(e => e.status === 'En Gestión').length;
+                 const pendientes = expedientes.filter(e => e.status === 'Pendiente de Firma').length;
+                 const completados = expedientes.filter(e => e.status === 'Completado').length;
+                 
+                 // Update expedientes menu counts
+                 const activosCount = document.querySelector('[data-view="expedientes-activos"] .ml-auto');
+                 const pendientesCount = document.querySelector('[data-view="expedientes-pendientes"] .ml-auto');
+                 const completadosCount = document.querySelector('[data-view="expedientes-completados"] .ml-auto');
+                 
+                 if (activosCount) activosCount.textContent = activos;
+                 if (pendientesCount) pendientesCount.textContent = pendientes;
+                 if (completadosCount) completadosCount.textContent = completados;
+             }
+
+            expedientesTableBody.addEventListener('click', (e) => {
+                const row = e.target.closest('tr');
+                if (row && row.dataset.id) {
+                    showDetailView(row.dataset.id);
+                }
+            });
+
+            calculatorForm.addEventListener('submit', function(event) {
+                event.preventDefault(); 
+                const pAnt = parseFloat(document.getElementById('pAnt').value);
+                const pPos = parseFloat(document.getElementById('pPos').value);
+                const tiempoUtilizacion = parseFloat(tiempoInput.value);
+
+                if (isNaN(pAnt) || isNaN(pPos) || isNaN(tiempoUtilizacion)) return;
+                
+                // TER030 Formula: AETOTAL = (PAnt – PPos) ∙ t
+                const ahorroAnualKwh = (pAnt - pPos) * tiempoUtilizacion;
+                const totalEuros = ahorroAnualKwh * EUROS_PER_KWH_SAVED;
+
+                calculationData = {
+                    ahorroAnualKwh: parseFloat(ahorroAnualKwh.toFixed(2)),
+                    incentivoEstimadoEuros: parseFloat(totalEuros.toFixed(2))
+                };
+                
+                standaloneCalculatorStep.classList.add('hidden');
+                standaloneResultStep.classList.remove('hidden');
+                animateValue(resultDisplay, 0, totalEuros > 0 ? totalEuros : 0, 1500);
+            });
+
+                         // Mouse tracking for gradient animation
+             enterErpButton.addEventListener('mousemove', function(e) {
+                 const rect = this.getBoundingClientRect();
+                 const x = ((e.clientX - rect.left) / rect.width) * 100;
+                 const y = ((e.clientY - rect.top) / rect.height) * 100;
+                 this.style.setProperty('--mouse-x', x + '%');
+                 this.style.setProperty('--mouse-y', y + '%');
+             });
+             
+             // Reset gradient position when mouse leaves
+             enterErpButton.addEventListener('mouseleave', function() {
+                 this.style.setProperty('--mouse-x', '50%');
+                 this.style.setProperty('--mouse-y', '50%');
+             });
+             
+             enterErpButton.addEventListener('click', function() {
+                 if (!calculationData) return;
+                 expedientes.forEach(e => e.isNew = false);
+                                   const userRecord = {
+                      id: `CAE-${Math.floor(100000 + Math.random() * 900000)}`,
+                      actuacion: 'Sustitución sistema de iluminación LED',
+                      date: new Date(),
+                      ahorro: calculationData.ahorroAnualKwh,
+                      incentivo: calculationData.incentivoEstimadoEuros,
+                      status: 'En Gestión',
+                      isNew: true,
+                      cliente: 'Usuario Nuevo',
+                      telefono: 'Por definir',
+                      email: 'usuario@nuevo.com',
+                      direccion: 'Por definir',
+                                             notas: 'Expediente creado desde calculadora TER030. Pendiente completar datos del cliente y verificar documentación técnica del sistema LED. Asignar a técnico para revisión inicial.'
+                  };
+                 expedientes.unshift(userRecord);
+                 
+                 standaloneWrapper.classList.add('hidden');
+                 erpWrapper.classList.remove('hidden');
+ 
+                 populateDashboard();
+                 switchErpView('dashboard-view');
+             });
+
+            backToCalculatorButton.addEventListener('click', () => {
+                standaloneResultStep.classList.add('hidden');
+                standaloneCalculatorStep.classList.remove('hidden');
+            });
+            backToDashboardButton.addEventListener('click', () => switchErpView('dashboard-view'));
+            
+                         function initializeApp() {
+                 const today = new Date();
+                 expedientes = [
+                     { 
+                         id: `CAE-481516`, 
+                         actuacion: 'Sustitución sistema de iluminación LED', 
+                         date: new Date(today.getTime() - 2 * 24 * 60 * 60 * 1000), 
+                         ahorro: 2400.0, 
+                         incentivo: 3000.00, 
+                         status: 'Completado', 
+                         isNew: false,
+                         cliente: 'María García López',
+                         telefono: '+34 612 345 678',
+                         email: 'maria.garcia@email.com',
+                         direccion: 'Calle Mayor 123, 28001 Madrid',
+                                                   notas: 'Documentación completa recibida. Sistema LED instalado en oficinas. Cliente satisfecho con la reducción de consumo. Recordar seguimiento a los 6 meses para verificar ahorros reales.'
+                     },
+                     { 
+                         id: `CAE-234210`, 
+                         actuacion: 'Sustitución sistema de iluminación LED', 
+                         date: new Date(today.getTime() - 15 * 24 * 60 * 60 * 1000), 
+                         ahorro: 4200.0, 
+                         incentivo: 5250.00, 
+                         status: 'Completado', 
+                         isNew: false,
+                         cliente: 'Carlos Rodríguez Martín',
+                         telefono: '+34 698 765 432',
+                         email: 'carlos.rodriguez@empresa.com',
+                         direccion: 'Avenida de la Industria 45, 41001 Sevilla',
+                                                   notas: 'Nave industrial completa renovada con LED. Instalación de 150 luminarias LED de alta eficiencia. Coordinación con empresa eléctrica para optimización de tarifas. Facturación pendiente de revisión.'
+                     },
+                     { 
+                         id: `CAE-899102`, 
+                         actuacion: 'Sustitución sistema de iluminación LED', 
+                         date: new Date(today.getTime() - 35 * 24 * 60 * 60 * 1000), 
+                         ahorro: 1800.0, 
+                         incentivo: 2250.00, 
+                         status: 'Pendiente de Firma', 
+                         isNew: false,
+                         cliente: 'Ana Fernández Jiménez',
+                         telefono: '+34 655 123 456',
+                         email: 'ana.fernandez@consultoria.com',
+                         direccion: 'Plaza España 7, 50001 Zaragoza',
+                                                   notas: 'Contrato enviado para firma. Cliente solicita modificación en condiciones de pago (6 meses en lugar de 3). Revisar viabilidad con finanzas. Llamada de seguimiento programada para el 15/9.'
+                     },
+                     { 
+                         id: `CAE-123456`, 
+                         actuacion: 'Sustitución sistema de iluminación LED', 
+                         date: new Date(today.getTime() - 5 * 24 * 60 * 60 * 1000), 
+                         ahorro: 3200.0, 
+                         incentivo: 4000.00, 
+                         status: 'En Gestión', 
+                         isNew: false,
+                         cliente: 'Luis Moreno Vega',
+                         telefono: '+34 699 888 777',
+                         email: 'luis.moreno@startup.es',
+                         direccion: 'Calle Innovación 22, 08001 Barcelona',
+                                                   notas: 'Expediente en revisión técnica. Documentación completa. Pendiente evaluación del equipo técnico. Cliente solicita instalación antes de fin de año. Verificar disponibilidad de instaladores.'
+                     },
+                 ];
+             }
+
+            initializeApp();
+        });
+    </script>
+
+</body>
+</html>

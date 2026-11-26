@@ -1,0 +1,10 @@
+{
+  "name": "konery",
+  "title": "Konery · energía para empresas",
+  "description": "Servidor MCP de Konery (ingeniería de energías renovables y eficiencia energética). Busca en konery.com, da los datos de contacto y, con confirmación de la persona, pide que Konery contacte.",
+  "url": "https://konery.com/mcp",
+  "transport": "streamable-http",
+  "tools": ["buscar_informacion", "datos_contacto", "solicitar_contacto"],
+  "contact": "info@konery.com",
+  "documentation": "https://konery.com/llms.txt"
+}

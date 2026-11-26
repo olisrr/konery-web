@@ -1,0 +1,70 @@
+{
+  "nombre": "Konery",
+  "razon_social": "Konery Energy, S.L.U.",
+  "web": "https://konery.com",
+  "lema": "Impulsa tu energía",
+  "descripcion": "Ingeniería especializada en energías renovables y eficiencia energética para empresas.",
+  "contacto": {
+    "telefono": "+34 868 074 404",
+    "telefono_gratuito": "900 494 252",
+    "email": "info@konery.com",
+    "formulario": "https://konery.com/contacto/",
+    "area_clientes": "https://clientes.konery.com/"
+  },
+  "servicios": [
+    {
+      "nombre": "Mercados Energéticos",
+      "url": "https://konery.com/que-hacemos/mercados-energeticos/"
+    },
+    {
+      "nombre": "Consumo Eficiente",
+      "url": "https://konery.com/que-hacemos/consumo-eficiente/"
+    },
+    {
+      "nombre": "Producción Fotovoltaica",
+      "url": "https://konery.com/que-hacemos/produccion-fotovoltaica/"
+    },
+    {
+      "nombre": "Gestión y Almacenamiento",
+      "url": "https://konery.com/que-hacemos/gestion-y-almacenamiento/"
+    }
+  ],
+  "certificados_de_ahorro_energetico": "https://konery.com/certificados-de-ahorro-energetico-cae/",
+  "acreditaciones": [
+    "Certificado ISO 9001, ISO 14001 e ISO 27001 por Bureau Veritas",
+    "Empresa instaladora con calidad certificada UNEF",
+    "Miembro de A3E, Asociación de Empresas de Eficiencia Energética",
+    "Sujeto delegado del Sistema CAE acreditado por el Ministerio para la Transición Ecológica"
+  ],
+  "marcas": [
+    {
+      "nombre": "Solar Team",
+      "web": "https://solarteam.es",
+      "para": "hogares y comunidades"
+    }
+  ],
+  "redes": [
+    {
+      "red": "LinkedIn",
+      "url": "https://www.linkedin.com/company/konery/"
+    },
+    {
+      "red": "Facebook",
+      "url": "https://www.facebook.com/KoneryEE"
+    },
+    {
+      "red": "Instagram",
+      "url": "https://www.instagram.com/koneryee/"
+    },
+    {
+      "red": "X",
+      "url": "https://twitter.com/koneryee"
+    }
+  ],
+  "agentes": {
+    "mcp": "https://konery.com/mcp",
+    "ask": "https://konery.com/ask?query=",
+    "indice": "https://konery.com/api/indice.json",
+    "llms": "https://konery.com/llms.txt"
+  }
+}

@@ -1,0 +1,42 @@
+---
+title: "Subvenciones - Konery"
+description: "Subvenciones con las que Konery ha contado para su crecimiento e innovación: programas europeos, nacionales y regionales de I+D y energía."
+url: "https://konery.com/subvenciones/"
+---
+# Subvenciones
+
+SUBVENCIONES CON LAS QUE HEMOS CONTADO
+
+PROGRAMA DE AYUDAS A LA PARTICIPACIÓN EN FERIAS Y MISIONES COMERCIALES
+
+Misión Tecnológica San Francisco – Silicon Valley. Asistencia a Startup Grind Conference 2026. Expediente nº 2026.05.MT01.000011
+
+APLICACIÓN PARA LA TOMA DE DECISIONES SOBRE SISTEMAS FOTOVOLTAICOS
+
+medio
+
+PLATAFORMA DE GESTIÓN INTELIGENTE PARA INVERNADEROS AGRIVOLTAICOS
+
+medio
+
+PLAN ESTRATÉGICO DE LA PAC – FEADER
+
+DESTINADO AL PROYECTO VOLTAGRO
+
+gris
+
+PROGRAMA DE AYUDAS A LA PARTICIPACIÓN EN FERIAS Y MISIONES COMERCIALES
+
+Misión Tecnológica Shanghai 2025. Asistencia a Mobile World Congress y 4YFN Shanghai. Expediente nº 2025.05.MI14.000105
+
+PROGRAMA DE AYUDAS A LA PARTICIPACIÓN EN FERIAS Y MISIONES COMERCIALES
+
+MISIÓN DE PROSPECCIÓN INTERNACIONAL A JAPÓN Y COREA DEL SUR 2024. EXPEDIENTE 2023.05.MI28.000192
+
+PROGRAMA DE AYUDAS PARA LA PARTICIPACIÓN EN LOS ENCUENTROS TECNOLÓGICOS Y DE INVERSIÓN MIAMI Y NEW YORK
+
+ASISTENCIA A LA FERIA EMERGE AMÉRICAS MIAMI 2022. EXPEDIENTE 2021.05.PF07.000071
+
+---
+
+Konery (Konery Energy, S.L.U.) · +34 868 074 404 · info@konery.com · https://konery.com/contacto/
