@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Konery · opciones de diseño</title>
+<style>
+@font-face{font-family:Visby;src:url(/konery-web/fonts/VisbyRoundCF-Bold.woff) format(woff);font-weight:700}
+@font-face{font-family:'Open Sans';src:url(/konery-web/fonts/OpenSans-400.woff2) format(woff2);font-weight:400}
+@font-face{font-family:'Open Sans';src:url(/konery-web/fonts/OpenSans-600.woff2) format(woff2);font-weight:600}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#ecebe6;color:#1b1475;font:15px/1.5 'Open Sans',system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:16px 28px;flex-wrap:wrap;padding:14px 20px;background:#fff;border-bottom:1px solid #dcdad0}
+header h1{font:700 22px Visby,sans-serif;margin:0;letter-spacing:-.01em}
+header img{height:26px;width:auto}
+.selector{display:flex;background:#f1f1f5;border-radius:999px;padding:4px}
+.selector button{border:0;background:none;font:600 14px 'Open Sans',sans-serif;color:#1b1475;padding:8px 16px;border-radius:999px;cursor:pointer}
+.selector button[aria-pressed=true]{background:#1b1475;color:#fff}
+.nota{margin-left:auto;color:#55536a;font-size:13.5px}
+main{flex:1;display:grid;grid-template-columns:repeat(5,minmax(300px,1fr));gap:14px;padding:14px;overflow-x:auto}
+.col{display:flex;flex-direction:column;background:#fff;border-radius:14px;border:1px solid #dcdad0;overflow:hidden;min-height:0}
+.col__cab{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #ecebe6}
+.col__cab h2{margin:0;font:700 17px Visby,sans-serif}
+.col__cab p{margin:2px 0 0;font-size:13px;color:#55536a}
+.col__cab a{flex:none;font-weight:600;font-size:13.5px;color:#4156de;white-space:nowrap}
+.marco{position:relative;flex:1;overflow:hidden;min-height:420px}
+.marco iframe{position:absolute;top:0;left:0;width:1440px;border:0;transform-origin:0 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="/konery-web/uploads/2023/07/konery-logo-home-1024x293.png" alt="Konery">
+  <h1>Opciones de diseño</h1>
+  <div class="selector" role="group" aria-label="Página">
+    <button id="ver-inicio" aria-pressed="true" data-p="inicio">Inicio</button>
+    <button id="ver-interior" aria-pressed="false" data-p="interior">Producción fotovoltaica</button>
+  </div>
+  <p class="nota">Cada columna es la web a 1440 px reducida. Desplázate dentro de cada una o ábrela entera.</p>
+</header>
+<main id="cols"></main>
+<script>
+{
+  const OPCIONES = [
+    { id: 'actual', nombre: 'Actual', desc: 'Réplica 1:1 en Astro', inicio: 'https://olisrr.github.io/konery-web/', interior: 'https://olisrr.github.io/konery-web/que-hacemos/produccion-fotovoltaica/' },
+    { id: 'a', nombre: 'Opción 1', desc: 'Blanco limpio, tipo Apple', inicio: 'a/', interior: 'a/produccion-fotovoltaica.html' },
+    { id: 'b', nombre: 'Opción 2', desc: 'Azul ingeniería, ficha técnica', inicio: 'b/', interior: 'b/produccion-fotovoltaica.html' },
+    { id: 'd', nombre: 'Opción 3', desc: 'Cambio visual con animaciones', inicio: 'd/', interior: 'd/produccion-fotovoltaica.html' },
+    { id: 'f', nombre: 'Opción 4', desc: 'Retícula de ingeniería, como un plano', inicio: 'f/', interior: 'f/produccion-fotovoltaica.html' },
+  ];
+  const cols = document.getElementById('cols');
+  let pagina = new URLSearchParams(location.search).get('p') === 'interior' ? 'interior' : 'inicio';
+  function pintar() {
+    cols.innerHTML = OPCIONES.map(o => `
+      <section class="col">
+        <div class="col__cab"><div><h2>${o.nombre}</h2><p>${o.desc}</p></div><a href="${o[pagina]}" target="_blank" rel="noopener">Abrir ↗</a></div>
+        <div class="marco"><iframe src="${o[pagina]}" title="${o.nombre}" loading="lazy"></iframe></div>
+      </section>`).join('');
+    document.querySelectorAll('.selector button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === pagina));
+    escalar();
+  }
+  function escalar() {
+    document.querySelectorAll('.marco').forEach(m => {
+      const f = m.querySelector('iframe'), k = m.clientWidth / 1440;
+      f.style.transform = `scale(${k})`;
+      f.style.height = (m.clientHeight / k) + 'px';
+    });
+  }
+  const ro = new ResizeObserver(escalar);
+  ro.observe(cols);
+  document.querySelectorAll('.selector button').forEach(b => b.addEventListener('click', () => {
+    pagina = b.dataset.p;
+    history.replaceState(null, '', pagina === 'interior' ? '?p=interior' : location.pathname);
+    pintar();
+  }));
+  pintar();
+}
+</script>
+</body>
+</html>
